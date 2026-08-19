@@ -1,0 +1,75 @@
+<svg width="820" height="480" viewBox="0 0 820 480" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Authentication and RBAC flow</title>
+<desc>User logs in with email/password, receives a JWT with role embedded, the frontend holds it in memory only, and every protected request is checked by the get_current_user and require_role dependencies before the route handler runs.</desc>
+<style>
+  text { font-family: -apple-system, Segoe UI, Roboto, sans-serif; }
+  .th { font-size: 14px; font-weight: 600; fill: #222; }
+  .ts { font-size: 11px; fill: #555; }
+  .box { fill: #ffffff; stroke: #999; stroke-width: 1; }
+  .step { fill: #eef6ff; stroke: #2f6fb0; stroke-width: 1; }
+  .decision { fill: #fff7e6; stroke: #b0812f; stroke-width: 1; }
+  .deny { fill: #fdecea; stroke: #c62828; stroke-width: 1; }
+  .allow { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 1; }
+  .arr { stroke: #444; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+</style>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#444" stroke-width="1.5"/>
+  </marker>
+</defs>
+
+<!-- 1 Login -->
+<rect x="40" y="30" width="220" height="60" rx="10" class="step"/>
+<text x="150" y="55" text-anchor="middle" class="th">POST /auth/login</text>
+<text x="150" y="73" text-anchor="middle" class="ts">email + password verified (bcrypt)</text>
+
+<!-- 2 Token issued -->
+<rect x="40" y="130" width="220" height="60" rx="10" class="step"/>
+<text x="150" y="155" text-anchor="middle" class="th">JWT issued</text>
+<text x="150" y="173" text-anchor="middle" class="ts">payload: {sub: user_id, role, exp}</text>
+
+<!-- 3 Frontend memory -->
+<rect x="40" y="230" width="220" height="60" rx="10" class="step"/>
+<text x="150" y="255" text-anchor="middle" class="th">Stored in React state</text>
+<text x="150" y="273" text-anchor="middle" class="ts">Never localStorage/cookies</text>
+
+<!-- 4 Request with bearer token -->
+<rect x="330" y="230" width="230" height="60" rx="10" class="step"/>
+<text x="445" y="255" text-anchor="middle" class="th">Request + Authorization header</text>
+<text x="445" y="273" text-anchor="middle" class="ts">Bearer &lt;token&gt; on every call</text>
+
+<!-- 5 get_current_user -->
+<rect x="330" y="330" width="230" height="60" rx="10" class="decision"/>
+<text x="445" y="352" text-anchor="middle" class="th">get_current_user()</text>
+<text x="445" y="370" text-anchor="middle" class="ts">Decode + verify JWT signature/exp</text>
+
+<!-- 6 require_role -->
+<rect x="600" y="330" width="200" height="60" rx="10" class="decision"/>
+<text x="700" y="352" text-anchor="middle" class="th">require_role(...)</text>
+<text x="700" y="370" text-anchor="middle" class="ts">Is user.role in allowed set?</text>
+
+<!-- 7a Allow -->
+<rect x="600" y="30" width="200" height="60" rx="10" class="allow"/>
+<text x="700" y="52" text-anchor="middle" class="th">200 / 201 / 204</text>
+<text x="700" y="70" text-anchor="middle" class="ts">Route handler executes</text>
+
+<!-- 7b Deny -->
+<rect x="600" y="430" width="200" height="40" rx="10" class="deny"/>
+<text x="700" y="455" text-anchor="middle" class="th">403 Forbidden</text>
+
+<!-- 401 -->
+<rect x="330" y="430" width="230" height="40" rx="10" class="deny"/>
+<text x="445" y="455" text-anchor="middle" class="th">401 Unauthorized (bad/expired token)</text>
+
+<!-- Arrows -->
+<path class="arr" d="M150 90 L150 128"/>
+<path class="arr" d="M150 190 L150 228"/>
+<path class="arr" d="M260 260 L328 260"/>
+<path class="arr" d="M445 290 L445 328"/>
+<path class="arr" d="M560 360 L598 360"/>
+<path class="arr" d="M700 330 L700 92"/>
+<text x="710" y="200" class="ts">role allowed</text>
+<path class="arr" d="M700 390 L700 428"/>
+<text x="715" y="415" class="ts">role denied</text>
+<path class="arr" d="M445 390 L445 428"/>
+</svg>
